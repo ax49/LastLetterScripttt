@@ -1,579 +1,260 @@
--- Last Letter Hub
--- Inject via: loadstring(game:HttpGet("YOUR_RAW_URL"))()
+-- Last Letter Hub v2.0
+-- Drawing API overlay for Matcha LuaVM
+-- Uses correct Matcha patterns: iskeypressed, isrbxactive, task.wait
+-- Drag title bar | Click letters to build chain | Click word to copy it
 
 local AllWords = {
-    "abide","abort","above","abuse","abyss","acid","acorn","acre","act","acute","adapt","adept","adore","adult","after","again","agate","age","agent","agony","ahead","aid","aim","air","akin","allay","allot","aloft","aloof","along","alter","amber","amble","amend","among","ample","amuse","angel","angle","angry","ankle","annex","antic","anvil","apex","apple","apron","arbor","arch","ardor","area","argue","arise","army","aroma","arose","arrow","art","aside","ask","atlas","atone","attic","audit","avail","avert","avoid","award","aware","axe","azure","ace","ale",
-    "abrupt","absent","absorb","abound","ablaze","aboard","abolish","access","accent","ache","achieve","acclaim","accrue","accuse","across","action","active","actor","adapt","adhere","adjust","admire","admit","adopt","adrift","advance","advent","advice","advise","afford","afloat","afraid","affirm","agree","agile","alarm","album","alert","align","alley","allow","allure","almost","alone","alpine","altar","always","amaze","ambush","anchor","ancient","anger","anguish","annoy","answer","antler","apart","appeal","appear","apply","arcade","armor","arrest","arrive","ascend","aspect","assail","asset","assist","assume","assure","attack","attend","attract","attain","avenge","avert","avid","await","awake","awful","awkward","awry",
-    "bail","bake","ball","barn","base","bath","bead","beam","bean","beat","beef","bell","belt","bend","bike","bird","bite","bold","bone","book","bore","born","boss","bowl","buck","bulk","bull","burn","burst","blow","blue",
-    "black","blade","blame","blast","blaze","bleed","blend","bless","blind","block","blood","bloom","blot","bluff","blunt","blurt","bliss",
-    "brace","brave","brawl","bread","brew","brick","bride","brief","bright","bring","brisk","broke","brood","broth","brown","brush","brute","brand","braid","branch","breach","breed","breeze",
-    "cake","call","calm","camp","card","care","cart","case","cash","cast","cave","cell","coin","cold","cool","copy","cord","core","corn","cost","cove","crew","crop","crow","cure","curl",
-    "chain","chalk","chance","change","chase","check","cheek","cheer","chess","chest","chew","chief","child","chip","chop","chant","charm","chart","chasm","choir","chord","chuck","churn","cider","choke","choose","chore",
-    "claim","class","clean","clear","click","cliff","climb","clip","clock","close","cloud","club","clue","clang","clank","clash","claw","clink","cloak","clown","clump",
-    "crack","craft","crane","crash","crawl","creak","creed","crest","crisp","crook","cross","crowd","crown","crush","crypt","crave","crazy","cringe","crumble","cruel",
-    "dance","dark","data","date","dawn","dead","deal","dear","deck","deep","deny","desk","dial","dice","diet","dirt","dish","disk","dive","dock","dome","done","door","dose","down","drum","duck","duel","dune","dusk","dust","dandy","daunt","dazzle","decay","delay","dense","depth","devil","dizzy","dodge","doubt",
-    "draw","dream","dress","drift","drink","drive","drop","dread","drool","droop","drove","drown","drunk","drape","drawl","dragon","drastic","drench","drill","drizzle",
-    "dwell","dwarf","dwindle",
-    "each","earn","ease","east","edge","edit","epic","even","ever","evil","exam","exit","eager","early","ebony","eerie","elder","enemy","enjoy","enter","entry","envoy","erode","error","evade","event","exert",
-    "elbow","elect","elite","elope","elate","elevate","embark","emblem","emerge","employ","empty","empower","embrace",
-    "enact","endow","envy","equal","equip","erupt","essay","enchant","endure","energy","engage","engulf","ensure","entire","enrich","ensue","enrage","enroll",
-    "exact","excel","exist","expel","extra","exceed","excite","exhaust","expand","expect","expose","extend","exile","exotic","explode","explore","export","express",
-    "face","fact","fail","fair","fake","fall","fame","farm","fast","fate","fear","feed","feel","fell","felt","fend","file","fill","film","find","fire","fish","fist","foam","fold","folk","fond","foot","fork","form","fort","free","fuel","full","fund","fuse","fancy","feast","feral","fever","fiend",
-    "flag","flame","flat","flaw","flee","flex","flip","flow","flash","flask","fleet","flesh","flint","flock","flood","floor","flour","fluid","fluke","flute","flare","flank","flair","floss","flung","flurry",
-    "frail","frame","frank","fraud","freak","fresh","frisk","front","frost","froth","fruit","frown","frenzy","fragile","fracture",
-    "gain","game","gate","gave","gaze","gear","gene","gift","girl","give","glad","glow","glue","goal","gone","good","gown","grab","gust","gauze","ghost","gland","grace","graze","greed","grief","grime","groan","grove","growl",
-    "glare","gleam","glide","glint","gloat","gloom","gloss","glove","glaze","glitch","glimmer","glimpse","glitter",
-    "grade","grain","grand","grant","grasp","grass","grave","great","green","grew","grid","grin","grip","grow","gruff","grunt","gravel","groom","gross","ground","group","grumble",
+    "abide","abort","above","abuse","abyss","acid","acorn","act","acute","adapt","adept","adore","adult","after","again","age","agent","agony","ahead","aid","aim","air","akin","allay","allot","aloft","aloof","along","alter","amber","amble","amend","among","ample","amuse","angel","angle","angry","ankle","annex","antic","anvil","apex","apple","apron","arbor","arch","ardor","area","argue","arise","army","aroma","arose","arrow","art","aside","ask","atlas","atone","attic","audit","avail","avert","avoid","award","aware","axe","azure","ace","ale",
+    "abrupt","absent","absorb","abound","ablaze","aboard","access","accent","ache","achieve","acclaim","accrue","accuse","across","action","active","actor","adhere","adjust","admire","admit","adopt","adrift","advance","advent","advice","advise","afford","afloat","afraid","affirm","agree","agile","alarm","album","alert","align","alley","allow","allure","almost","alone","alpine","altar","always","amaze","ambush","anchor","anger","anguish","annoy","answer","antler","apart","appeal","appear","apply","arcade","armor","arrest","arrive","ascend","aspect","assail","asset","assist","assume","assure","attack","attend","attract","attain","avenge","avid","await","awake","awful","awkward","awry",
+    "bail","bake","ball","barn","base","bath","bead","beam","bean","beat","beef","bell","belt","bend","bike","bird","bite","bold","bone","book","bore","born","boss","bowl","buck","bulk","bull","burn","burst","blow","blue","black","blade","blame","blast","blaze","bleed","blend","bless","blind","block","blood","bloom","blot","bluff","blunt","blurt","bliss","brace","brave","brawl","bread","brew","brick","bride","brief","bright","bring","brisk","broke","brood","broth","brown","brush","brute","brand","braid","branch","breach","breed","breeze",
+    "cake","call","calm","camp","card","care","cart","case","cash","cast","cave","cell","coin","cold","cool","copy","cord","core","corn","cost","cove","crew","crop","crow","cure","curl","chain","chalk","chance","change","chase","check","cheek","cheer","chess","chest","chew","chief","child","chip","chop","chant","charm","chart","choir","chord","chuck","churn","cider","choke","choose","chore","claim","class","clean","clear","click","cliff","climb","clip","clock","close","cloud","club","clue","clang","clank","clash","claw","clink","cloak","clown","clump","crack","craft","crane","crash","crawl","creak","creed","crest","crisp","crook","cross","crowd","crown","crush","crypt","crave","crazy","crumble","cruel",
+    "dance","dark","data","date","dawn","dead","deal","dear","deck","deep","deny","desk","dial","dice","diet","dirt","dish","disk","dive","dock","dome","done","door","dose","down","drum","duck","duel","dune","dusk","dust","dandy","daunt","dazzle","decay","delay","dense","depth","devil","dizzy","dodge","doubt","draw","dream","dress","drift","drink","drive","drop","dread","drool","droop","drove","drown","drunk","drape","drawl","dragon","drench","drill","drizzle","dwell","dwarf","dwindle",
+    "each","earn","ease","east","edge","edit","epic","even","ever","evil","exam","exit","eager","early","ebony","eerie","elder","enemy","enjoy","enter","entry","envoy","erode","error","evade","event","exert","elbow","elect","elite","elope","elate","embark","emblem","emerge","employ","empty","empower","embrace","enact","endow","envy","equal","equip","erupt","essay","enchant","endure","energy","engage","engulf","ensure","entire","enrich","ensue","enrage","enroll","exact","excel","exist","expel","extra","exceed","excite","exhaust","expand","expect","expose","extend","exile","exotic","explode","explore","export","express",
+    "face","fact","fail","fair","fake","fall","fame","farm","fast","fate","fear","feed","feel","fell","felt","fend","file","fill","film","find","fire","fish","fist","foam","fold","folk","fond","foot","fork","form","fort","free","fuel","full","fund","fuse","fancy","feast","feral","fever","fiend","flag","flame","flat","flaw","flee","flex","flip","flow","flash","flask","fleet","flesh","flint","flock","flood","floor","flour","fluid","fluke","flute","flare","flank","flair","floss","flung","flurry","frail","frame","frank","fraud","freak","fresh","frisk","front","frost","froth","fruit","frown","frenzy","fracture",
+    "gain","game","gate","gave","gaze","gear","gene","gift","girl","give","glad","glow","glue","goal","gone","good","gown","grab","gust","gauze","ghost","gland","grace","graze","greed","grief","grime","groan","grove","growl","glare","gleam","glide","glint","gloat","gloom","gloss","glove","glaze","glimmer","glimpse","glitter","grade","grain","grand","grant","grasp","grass","grave","great","green","grew","grid","grin","grip","grow","gruff","grunt","gravel","groom","gross","ground","group","grumble",
     "half","hall","halt","hand","hang","hard","harm","harp","hash","hate","have","heal","heap","heat","heel","held","helm","help","herb","herd","hero","hide","high","hill","hint","hole","home","hood","hook","hope","horn","host","hour","huge","hull","hunt","hush","haste","haven","haunt","harsh","hardy","hatch","hedge","hefty","hoard","honey","honor","hound",
-    "idea","idle","inch","into","iron","item","icon","isle","itch","image","ideal","igloo","inner","input","irate","ivory",
-    "impact","impair","impede","improve","impulse","imply","impose","import","immerse",
-    "index","infect","inform","inject","insert","insist","intact","intend","invade","invite","ignite","ignore","incite","indulge","infuse","insane","inspire","intense","invent","invest","invoke",
-    "jade","jail","jest","join","joke","jump","just","jab","jack","jar","jaw","jazz","jolt","jaguar","javelin","jealous","jester","jewel","jockey","jostle","jovial","joyful","jungle",
-    "keen","keep","kick","kind","king","knew","know","kayak","kernel","kitten","kudos","karma","kindle",
-    "knit","knob","knot","knack","knave","knife","knight","kneel","knoll","knuckle",
+    "idea","idle","inch","into","iron","item","icon","isle","itch","image","ideal","igloo","inner","input","irate","ivory","impact","impair","impede","improve","impulse","imply","impose","import","immerse","index","infect","inform","inject","insert","insist","intact","intend","invade","invite","ignite","ignore","incite","indulge","infuse","insane","inspire","intense","invent","invest","invoke",
+    "jade","jail","jest","join","joke","jump","just","jab","jack","jar","jaw","jazz","jolt","jaguar","javelin","jealous","jester","jewel","jockey","jostle","jovial","joyful","jungle","keen","keep","kick","kind","king","knew","know","kayak","kernel","kitten","kudos","karma","kindle","knit","knob","knot","knack","knave","knife","knight","kneel","knoll","knuckle",
     "lake","lamp","land","lane","lark","last","late","lava","lawn","lead","leaf","lean","leap","left","lend","lens","lick","life","lift","like","lime","line","link","lion","list","live","load","loan","lock","loft","lone","long","look","loom","loop","lore","loss","loud","love","luck","lush","lance","laugh","layer","learn","light","lodge","lunar","lunge",
     "made","mail","main","make","mall","mane","mark","mask","mass","mast","mate","maze","meal","mean","meet","melt","mesh","mild","milk","mill","mind","mine","mint","mist","mock","mode","mole","mood","moon","more","most","move","muck","mule","must","magic","manor","maple","marsh","merit","metal","might","mirth","morph","mound","mount","mourn","muddy","murky","muscle",
     "nail","name","nest","next","nice","nine","node","none","noon","norm","nose","note","noun","null","numb","noble","night","nerve","naive","naval","negate","nimble","noise","nomad","notch","novel","nudge",
-    "oath","obey","once","only","open","oval","oven","over","oak","odd","old","olive","onset","optic","orbit","order","outer","ocean","offer","often","omega","opera","organ",
-    "object","observe","obtain","occupy","offend","oppose","optimal","opulent","outwit","outlaw","outrun","outrage","outcome","outpost","overwhelm","overcome","overlap","overthrow",
-    "pace","pack","page","pain","pale","park","part","pass","past","path","peak","peer","pick","pile","pine","pipe","plan","play","plot","plow","plum","plus","poem","pole","pond","poor","port","pose","post","pour","prey","prod","pull","pump","pure","push","panel","panic","paper","paste","patch","pause","peach","pearl","phase","pilot","pinch","pivot","point","poise","pound","power","prank","pulse","punch","purge",
-    "plank","plant","pluck","plume","plump","plain","plaid","plateau","plunge","plenty","pledge","plead",
-    "press","price","pride","prime","prize","probe","proud","prune","prowl","prayer","preach","precise","prefer","prepare","present","prevent","prince","prison","problem","promise","protect","protest","provide","provoke","pursue",
-    "phone","photo","phrase","phantom",
+    "oath","obey","once","only","open","oval","oven","over","oak","odd","old","olive","onset","optic","orbit","order","outer","ocean","offer","often","omega","opera","organ","object","observe","obtain","occupy","offend","oppose","optimal","opulent","outwit","outlaw","outrun","outrage","outcome","outpost","overwhelm","overcome","overlap","overthrow",
+    "pace","pack","page","pain","pale","park","part","pass","past","path","peak","peer","pick","pile","pine","pipe","plan","play","plot","plow","plum","plus","poem","pole","pond","poor","port","pose","post","pour","prey","prod","pull","pump","pure","push","panel","panic","paper","paste","patch","pause","peach","pearl","phase","pilot","pinch","pivot","point","poise","pound","power","prank","pulse","punch","purge","plank","plant","pluck","plume","plump","plain","plateau","plunge","plenty","pledge","plead","press","price","pride","prime","prize","probe","proud","prune","prowl","prayer","preach","precise","prefer","prepare","present","prevent","prince","prison","problem","promise","protect","protest","provide","provoke","pursue","phone","photo","phrase","phantom",
     "quad","quiz","quit","quite","queen","query","quick","quiet","quirk","quest","quill","quiver","quaint","quaff","qualm","quash","quell","quorum","quota","quote",
     "race","rack","rage","rain","ramp","rank","rare","rash","rate","read","real","reap","reel","rely","rent","rest","ride","ring","rise","risk","road","roam","roar","rock","role","roll","roof","room","root","rope","rose","ruin","rule","rush","rabid","rapid","reach","realm","rebel","reign","relax","relic","renew","repel","rescue","resist","reveal","revive","rigid","rival","rivet","rough","round","rouse","ruddy","rugged","rumble",
-    "safe","sage","sail","sake","sale","salt","sand","sane","save","seal","seam","self","sell","send","side","sign","silk","silo","sing","sink","site","size","some","song","soul","span","spin","spot","star","stem","step","stop","such","suit","swap","swim","saber","sauce","serve","shade","shake","shame","sharp","shelf","shell","shift","shock","shoot","shore","short","shout","siege","siren","skill","skull","sonic","surge",
-    "scan","scar","scalp","scamp","scary","scorch","scout","scowl","scorn","scene","scent","scheme","scope","score",
-    "scrap","scream","screen","screw","script","scroll","scrub","scratch","scramble","scrawl","screech",
-    "shed","shin","ship","shop","show","shut","shaft","sheer","shatter","shelter","shimmer","shiver","shriek","shadow","shallow","share","shark","shear","sheen","sheet","shield","shine","shove","shower","shrewd","shroud","shrug","shudder",
-    "skin","skip","skill","skull","skirt","sketch","skew","skid","skim","skunk",
-    "slam","slap","slip","slow","slant","slash","sleek","slick","slime","sling","slope","sloth","slump","slain","slang","slate","slave","sleet","slight","slim","slog","slouch","slug","slur",
-    "smack","smart","smash","smear","smell","smirk","smoky","smite","smooth","smother",
-    "snap","snow","snare","sneak","sneer","sniff","snore","snag","snarl","snatch","snide","snip","snob","snoop","snout","snub","snuff",
-    "span","spin","spot","spade","spare","spark","spawn","spear","speck","speed","spill","spine","spite","spook","spore","spout","spray","space","spasm","speak","spew","spike","spoil","sport","sprawl","spread","spring","sprint","sprout","spruce","spurt",
-    "splash","splendor","splinter","split","splay","splice","splurge",
-    "squad","squat","squeal","squeeze","squint","squirm","squirt","square","squid","squash",
-    "stab","staff","stain","stale","stall","stamp","stark","start","state","steam","steel","steep","steer","stern","stiff","still","sting","stink","stomp","stone","storm","stout","straw","stray","strip","strut","stuck","study","stump","stung","stunt","stage","stalk","stand","stare","starve","stay","steal","stew","stick","stir","stock","stoke","store","story","stove","streak","stride","strike","string","strive","stroke","strong","struck","struggle","stubborn",
-    "stroll","stream","street","stress","stretch","strap","strand","strangle","strategy",
-    "swap","swim","swamp","swarm","swear","sweep","swell","swift","swipe","swirl","swoop","swat","sway","sweat","sweet","swept","swing","swivel","sword",
-    "tail","tale","talk","tall","tank","task","team","tear","tell","term","text","tide","tier","till","time","toad","toll","tomb","tone","tool","torn","toss","tour","town","tube","tune","turn","twin","type","talon","taunt","tense","thorn","tiger","titan","toast","token","torch","touch","tough","toxic","tulip","twirl","tyrant",
-    "thatch","thorny","thrash","thrill","throat","thrust","thud","thug","thump","think","thick","thin","thing","third","those","thought","threat","three","threw","thrive","through","throw","thumb","thunder",
-    "trap","trek","trim","trio","trip","true","trace","track","trade","trail","train","trend","trial","tribe","trick","troop","truce","trunk","trust","truth","tragic","trample","tranquil","transfer","transform","trauma","travel","traverse","treacherous","tremble","trench","trespass","triumph","trivial",
-    "ugly","undo","unit","upon","urge","used","user","ultra","uncle","under","union","until","upper","upset","utmost","utter",
-    "unify","unite","unity","uproar","uproot","upturn","unbind","undone","unfold","unhinge","unmask","unravel","unseat","unveil","unwind","undue","unfit","unkind","unlit","unruly","unsung","untie","unwrap","uncertain","undying","unfair","unique","unlock","unrest","unsafe","untamed","unusual",
-    "upbeat","update","uphold","upshot","upend","upright","upscale","upside","upstart","uptown","upward","urban","urgent","usurp",
+    "safe","sage","sail","sake","sale","salt","sand","sane","save","seal","seam","self","sell","send","side","sign","silk","silo","sing","sink","site","size","some","song","soul","star","stem","step","stop","such","suit","swap","swim","saber","sauce","serve","shade","shake","shame","sharp","shelf","shell","shift","shock","shoot","shore","short","shout","siege","siren","skill","skull","sonic","surge","scan","scar","scalp","scamp","scary","scorch","scout","scowl","scorn","scene","scent","scheme","scope","score","scrap","scream","screen","screw","script","scroll","scrub","scratch","scramble","scrawl","screech","shed","shin","ship","shop","show","shut","shaft","sheer","shatter","shelter","shimmer","shiver","shriek","shadow","share","shark","shear","sheet","shield","shine","shove","shower","shrewd","shroud","shrug","shudder","skin","skip","skirt","sketch","skew","skid","skim","skunk","slam","slap","slip","slow","slant","slash","sleek","slick","slime","sling","slope","sloth","slump","slain","slang","slate","slave","sleet","slight","slim","slog","slouch","slug","slur","smack","smart","smash","smear","smell","smirk","smoky","smite","smooth","smother","snap","snow","snare","sneak","sneer","sniff","snore","snag","snarl","snatch","snide","snip","snob","snoop","snout","snub","snuff","spade","spare","spark","spawn","spear","speck","speed","spill","spine","spite","spook","spore","spout","spray","space","spasm","speak","spew","spike","spoil","sport","sprawl","spread","spring","sprint","sprout","spruce","spurt","splash","splendor","splinter","split","splay","splice","splurge","squad","squat","squeal","squeeze","squint","squirm","squirt","square","squid","squash","stab","staff","stain","stale","stall","stamp","stark","start","state","steam","steel","steep","steer","stern","stiff","still","sting","stink","stomp","stone","storm","stout","straw","stray","strip","strut","stuck","study","stump","stung","stunt","stage","stalk","stand","stare","starve","stay","steal","stew","stick","stir","stock","stoke","store","story","stove","streak","stride","strike","string","strive","stroke","strong","struck","struggle","stubborn","stroll","stream","street","stress","stretch","strap","strand","strangle","strategy","swamp","swarm","swear","sweep","swell","swift","swipe","swirl","swoop","swat","sway","sweat","sweet","swept","swing","swivel","sword",
+    "tail","tale","talk","tall","tank","task","team","tear","tell","term","text","tide","tier","till","time","toad","toll","tomb","tone","tool","torn","toss","tour","town","tube","tune","turn","twin","type","talon","taunt","tense","thorn","tiger","titan","toast","token","torch","touch","tough","toxic","tulip","twirl","tyrant","thatch","thorny","thrash","thrill","throat","thrust","thud","thug","thump","think","thick","thin","thing","third","those","thought","threat","three","threw","thrive","through","throw","thumb","thunder","trap","trek","trim","trio","trip","true","trace","track","trade","trail","train","trend","trial","tribe","trick","troop","truce","trunk","trust","truth","tragic","trample","tranquil","transfer","transform","trauma","travel","treacherous","tremble","trench","trespass","triumph","trivial",
+    "ugly","undo","unit","upon","urge","used","user","ultra","uncle","under","union","until","upper","upset","utmost","utter","unify","unite","unity","uproar","uproot","upturn","unbind","undone","unfold","unhinge","unmask","unravel","unseat","unveil","unwind","undue","unfit","unkind","unlit","unruly","unsung","untie","unwrap","uncertain","undying","unfair","unique","unlock","unrest","unsafe","untamed","unusual","upbeat","update","uphold","upshot","upend","upright","upscale","upside","upstart","uptown","upward","urban","urgent","usurp",
     "vain","vale","vast","veil","vein","very","view","vine","void","volt","vote","vow","vague","valid","value","valor","vapor","vault","verse","viral","virus","visit","vital","vivid","vocal","voice","vouch","vagrant","valiant","vengeance","venture","vicious","vigilant","violent","virtue","volatile","voracious","vengeful","versatile","veteran","vivacious",
-    "wade","wage","wake","walk","wall","wand","ward","warm","warn","warp","wash","wave","weak","weld","well","went","west","wide","wild","will","wind","wine","wing","wink","wire","wise","wish","woke","wolf","wood","wore","work","worm","worn","wrap","waste","watch","water","weary","weave","wedge","weird","wrath","wrong","wander","warrant","warlord","watchful","wayward","wretched","wistful","withstand",
-    "whale","wheat","wheel","white","whole","wield","wheeze","whirl","whisk","wicked","whisper","whistle","whimper","whip","whiz",
-    "wren","wreck","wring","wrist","wraith","wrangle","wreath","writhe","wrestle","wretch","wrote",
+    "wade","wage","wake","walk","wall","wand","ward","warm","warn","warp","wash","wave","weak","weld","well","went","west","wide","wild","will","wind","wine","wing","wink","wire","wise","wish","woke","wolf","wood","wore","work","worm","worn","wrap","waste","watch","water","weary","weave","wedge","weird","wrath","wrong","wander","warrant","warlord","watchful","wayward","wretched","wistful","withstand","whale","wheat","wheel","white","whole","wield","wheeze","whirl","whisk","wicked","whisper","whistle","whimper","whip","whiz","wren","wreck","wring","wrist","wraith","wrangle","wreath","writhe","wrestle","wretch","wrote",
     "xray","xenon","xylem","xerox","xebec","xylophone","xenial","xanthic","xiphoid",
     "yard","yarn","year","yell","your","youth","yawn","yoke","yearn","young","yummy","yacht","yield","yeast","yelp",
     "zeal","zero","zone","zoom","zinc","zap","zest","zilch","zippy","zombie","zigzag","zenith","zealot","zinger","zipper","zodiac"
 }
 
--- Deduplicate
-local seen = {}
-local WordList = {}
-for _, w in ipairs(AllWords) do
-    local lw = string.lower(w)
-    if not seen[lw] then
-        seen[lw] = true
-        table.insert(WordList, lw)
-    end
-end
+local seen = {}; local WordList = {}
+for _,w in ipairs(AllWords) do local lw=w:lower(); if not seen[lw] then seen[lw]=true; table.insert(WordList,lw) end end
 
 local function searchPrefix(prefix)
-    prefix = string.lower(prefix)
-    local matches = {}
-    for _, word in ipairs(WordList) do
-        if string.sub(word, 1, #prefix) == prefix then
-            table.insert(matches, word)
-        end
-    end
-    table.sort(matches, function(a, b) return #a < #b end)
-    return matches
+    prefix = prefix:lower(); local m = {}
+    for _,word in ipairs(WordList) do if word:sub(1,#prefix)==prefix then table.insert(m,word) end end
+    table.sort(m, function(a,b) return #a<#b end); return m
 end
 
--- ============================================================
--- GUI
--- ============================================================
+-- Drawing helpers
+local function sq(fill,col) local s=Drawing.new("Square"); s.Filled=fill; s.Color=col or Color3.new(1,1,1); s.Transparency=1; s.Thickness=1; s.Visible=false; return s end
+local function tx(str,col,sz) local t=Drawing.new("Text"); t.Text=str or ""; t.Color=col or Color3.new(1,1,1); t.Size=sz or 13; t.Outline=true; t.Font=Drawing.Fonts.System; t.Visible=false; return t end
+local function hov(mx,my,x,y,w,h) return mx>=x and mx<=x+w and my>=y and my<=y+h end
 
-local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-local LocalPlayer = Players.LocalPlayer
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+-- Theme
+local BG=Color3.fromRGB(15,16,24); local SURF=Color3.fromRGB(22,25,38); local SURF2=Color3.fromRGB(30,34,52)
+local ACC=Color3.fromRGB(90,165,255); local ACCD=Color3.fromRGB(40,90,170)
+local TXT=Color3.fromRGB(220,228,245); local SUB=Color3.fromRGB(100,115,155)
+local RED=Color3.fromRGB(200,60,60); local GREEN=Color3.fromRGB(65,200,105)
+local BLACK=Color3.fromRGB(0,0,0); local BRD=Color3.fromRGB(38,44,68)
 
--- Clean up old instance
-local old = PlayerGui:FindFirstChild("LastLetterHub")
-if old then old:Destroy() end
+-- Layout constants
+local WX,WY = 30,80; local WW,WH = 430,555; local TH=28; local PAD=10
+local CHAIN_Y=TH+PAD; local CHAIN_H=46
+local WLBL_Y=CHAIN_Y+CHAIN_H+8; local WORDS_Y=WLBL_Y+14; local WORDS_H=168
+local KLBL_Y=WORDS_Y+WORDS_H+10; local KB_Y=KLBL_Y+14
+local KROW={0,44,88}; local KH=36
+local ROWS={{"Q","W","E","R","T","Y","U","I","O","P"},{"A","S","D","F","G","H","J","K","L"},{"Z","X","C","V","B","N","M"}}
 
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "LastLetterHub"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.DisplayOrder = 999
-ScreenGui.Parent = PlayerGui
+-- Create all drawings
+local dCrust=sq(false,BLACK); local dBrd=sq(false,BRD); local dBG=sq(true,BG)
+local dTBG=sq(true,SURF); local dAcc=sq(true,ACC); local dTtl=tx("LAST LETTER HUB",TXT,12)
+local dCBG=sq(true,RED); local dCTx=tx("X",TXT,11)
+local dChBG=sq(true,SURF); local dChL=tx("--",ACC,22); local dChC=tx("select a letter",SUB,11)
+local dDelBG=sq(true,SURF2); local dDelT=tx("DEL",SUB,11)
+local dRstBG=sq(true,RED); local dRstT=tx("RESET",TXT,11)
+local dWL=tx("MATCHING WORDS",SUB,10); local dKL=tx("KEYBOARD",SUB,10)
+local dWBG=sq(true,SURF); local dWBrd=sq(false,BRD)
+local dUBG=sq(true,SURF2); local dDBG=sq(true,SURF2)
+local dUT=tx("^",TXT,11); local dDT=tx("v",TXT,11)
 
--- ============================================================
--- THEME
--- ============================================================
-local C = {
-    BG          = Color3.fromRGB(10, 11, 16),
-    SURFACE     = Color3.fromRGB(17, 19, 28),
-    SURFACE2    = Color3.fromRGB(24, 27, 40),
-    ACCENT      = Color3.fromRGB(99, 179, 255),
-    ACCENT2     = Color3.fromRGB(59, 130, 200),
-    TEXT        = Color3.fromRGB(220, 228, 245),
-    SUBTEXT     = Color3.fromRGB(110, 125, 160),
-    KEY_DEFAULT = Color3.fromRGB(28, 32, 50),
-    KEY_ACTIVE  = Color3.fromRGB(99, 179, 255),
-    KEY_HOVER   = Color3.fromRGB(40, 48, 75),
-    RESET       = Color3.fromRGB(180, 60, 60),
-    GREEN       = Color3.fromRGB(80, 200, 120),
-}
+local MAX_CELLS=20; local cells={}
+for i=1,MAX_CELLS do cells[i]={bg=sq(true,SURF2), txt=tx("",TXT,11)} end
 
--- ============================================================
--- MAIN WINDOW
--- ============================================================
-local Main = Instance.new("Frame")
-Main.Name = "Main"
-Main.Size = UDim2.new(0, 460, 0, 580)
-Main.Position = UDim2.new(0, 20, 0.5, -290)
-Main.BackgroundColor3 = C.BG
-Main.BorderSizePixel = 0
-Main.Parent = ScreenGui
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+local keys={}
+for _,row in ipairs(ROWS) do for _,L in ipairs(row) do keys[L]={bg=sq(true,SURF2), txt=tx(L,TXT,13)} end end
 
--- Drop shadow
-local Shadow = Instance.new("ImageLabel")
-Shadow.Size = UDim2.new(1, 40, 1, 40)
-Shadow.Position = UDim2.new(0, -20, 0, -20)
-Shadow.BackgroundTransparency = 1
-Shadow.Image = "rbxassetid://6014261993"
-Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
-Shadow.ImageTransparency = 0.5
-Shadow.ScaleType = Enum.ScaleType.Slice
-Shadow.SliceCenter = Rect.new(49, 49, 450, 450)
-Shadow.ZIndex = 0
-Shadow.Parent = Main
+-- State
+local chain=""; local matches={}; local scrollOff=0; local running=true
+local dragging=false; local dragX=0; local dragY=0
+local flashWord=""; local flashTime=0; local m1held=false
 
--- ============================================================
--- TITLE BAR
--- ============================================================
-local TitleBar = Instance.new("Frame")
-TitleBar.Size = UDim2.new(1, 0, 0, 44)
-TitleBar.BackgroundColor3 = C.SURFACE
-TitleBar.BorderSizePixel = 0
-TitleBar.Parent = Main
-local TitleCorner = Instance.new("UICorner", TitleBar)
-TitleCorner.CornerRadius = UDim.new(0, 12)
--- Fix bottom corners
-local TitleFix = Instance.new("Frame")
-TitleFix.Size = UDim2.new(1, 0, 0.5, 0)
-TitleFix.Position = UDim2.new(0, 0, 0.5, 0)
-TitleFix.BackgroundColor3 = C.SURFACE
-TitleFix.BorderSizePixel = 0
-TitleFix.Parent = TitleBar
-
--- Accent line under title
-local AccentLine = Instance.new("Frame")
-AccentLine.Size = UDim2.new(1, 0, 0, 2)
-AccentLine.Position = UDim2.new(0, 0, 1, -2)
-AccentLine.BackgroundColor3 = C.ACCENT
-AccentLine.BorderSizePixel = 0
-AccentLine.Parent = TitleBar
-
-local TitleIcon = Instance.new("TextLabel")
-TitleIcon.Size = UDim2.new(0, 30, 1, 0)
-TitleIcon.Position = UDim2.new(0, 12, 0, 0)
-TitleIcon.BackgroundTransparency = 1
-TitleIcon.Text = "⚡"
-TitleIcon.TextSize = 16
-TitleIcon.Font = Enum.Font.Gotham
-TitleIcon.Parent = TitleBar
-
-local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1, -100, 1, 0)
-TitleLabel.Position = UDim2.new(0, 40, 0, 0)
-TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "LAST LETTER HUB"
-TitleLabel.TextColor3 = C.TEXT
-TitleLabel.TextSize = 13
-TitleLabel.Font = Enum.Font.GothamBold
-TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-TitleLabel.LetterSpacing = 3
-TitleLabel.Parent = TitleBar
-
--- Close button
-local function makeHeaderBtn(text, color, xOffset)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 28, 0, 28)
-    btn.Position = UDim2.new(1, xOffset, 0.5, -14)
-    btn.BackgroundColor3 = color
-    btn.Text = text
-    btn.TextColor3 = Color3.fromRGB(255,255,255)
-    btn.TextSize = 12
-    btn.Font = Enum.Font.GothamBold
-    btn.BorderSizePixel = 0
-    btn.Parent = TitleBar
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
-    return btn
+local function updateMatches()
+    if chain=="" then matches={}; dChL.Text="--"; dChC.Text="select a letter"
+    else matches=searchPrefix(chain); dChL.Text=chain; dChC.Text=#matches.." words" end
+    scrollOff=0
 end
 
-local CloseBtn = makeHeaderBtn("✕", Color3.fromRGB(200, 60, 60), -10)
-local MinBtn = makeHeaderBtn("—", Color3.fromRGB(60, 60, 80), -44)
+-- Get mouse from Roblox (correct Matcha pattern)
+local lp = game:GetService("Players").LocalPlayer
+local mouse = lp:GetMouse()
 
-CloseBtn.MouseButton1Click:Connect(function()
-    ScreenGui:Destroy()
-end)
+local function step()
+    -- Wait for Roblox window to be focused (from reference script)
+    repeat task.wait() until isrbxactive()
 
-local minimized = false
-local ContentHolder
+    local mx,my = mouse.X, mouse.Y
+    local now = os.clock()
 
-MinBtn.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    if ContentHolder then
-        ContentHolder.Visible = not minimized
-    end
-    Main.Size = minimized and UDim2.new(0, 460, 0, 44) or UDim2.new(0, 460, 0, 580)
-end)
+    -- Input detection using iskeypressed (correct Matcha pattern from reference)
+    local m1now = iskeypressed(0x01)
+    local clicked = m1now and not m1held
+    m1held = m1now
 
--- Drag
-local dragging, dragStart, startPos
-TitleBar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPos = Main.Position
-    end
-end)
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-        local delta = input.Position - dragStart
-        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
-    end
-end)
-
--- ============================================================
--- CONTENT
--- ============================================================
-ContentHolder = Instance.new("Frame")
-ContentHolder.Size = UDim2.new(1, 0, 1, -44)
-ContentHolder.Position = UDim2.new(0, 0, 0, 44)
-ContentHolder.BackgroundTransparency = 1
-ContentHolder.Parent = Main
-
-local Pad = Instance.new("UIPadding", ContentHolder)
-Pad.PaddingLeft = UDim.new(0, 14)
-Pad.PaddingRight = UDim.new(0, 14)
-Pad.PaddingTop = UDim.new(0, 12)
-Pad.PaddingBottom = UDim.new(0, 12)
-
--- ============================================================
--- CHAIN DISPLAY
--- ============================================================
-local ChainBg = Instance.new("Frame")
-ChainBg.Size = UDim2.new(1, 0, 0, 48)
-ChainBg.BackgroundColor3 = C.SURFACE
-ChainBg.BorderSizePixel = 0
-ChainBg.Parent = ContentHolder
-Instance.new("UICorner", ChainBg).CornerRadius = UDim.new(0, 8)
-
-local ChainLabel = Instance.new("TextLabel")
-ChainLabel.Size = UDim2.new(0.5, -8, 1, 0)
-ChainLabel.Position = UDim2.new(0, 14, 0, 0)
-ChainLabel.BackgroundTransparency = 1
-ChainLabel.Text = "—"
-ChainLabel.TextColor3 = C.ACCENT
-ChainLabel.TextSize = 26
-ChainLabel.Font = Enum.Font.GothamBold
-ChainLabel.TextXAlignment = Enum.TextXAlignment.Left
-ChainLabel.Parent = ChainBg
-
-local ChainCount = Instance.new("TextLabel")
-ChainCount.Size = UDim2.new(0.5, -8, 1, 0)
-ChainCount.Position = UDim2.new(0.5, 0, 0, 0)
-ChainCount.BackgroundTransparency = 1
-ChainCount.Text = "0 words"
-ChainCount.TextColor3 = C.SUBTEXT
-ChainCount.TextSize = 12
-ChainCount.Font = Enum.Font.Gotham
-ChainCount.TextXAlignment = Enum.TextXAlignment.Right
-ChainCount.Parent = ChainBg
-
--- Reset button
-local ResetBtn = Instance.new("TextButton")
-ResetBtn.Size = UDim2.new(0, 70, 0, 28)
-ResetBtn.Position = UDim2.new(1, -84, 0.5, -14)
-ResetBtn.BackgroundColor3 = C.RESET
-ResetBtn.Text = "RESET"
-ResetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ResetBtn.TextSize = 11
-ResetBtn.Font = Enum.Font.GothamBold
-ResetBtn.BorderSizePixel = 0
-ResetBtn.Parent = ChainBg
-Instance.new("UICorner", ResetBtn).CornerRadius = UDim.new(0, 6)
-
--- ============================================================
--- WORD LIST
--- ============================================================
-local ListLabel = Instance.new("TextLabel")
-ListLabel.Size = UDim2.new(1, 0, 0, 20)
-ListLabel.Position = UDim2.new(0, 0, 0, 68)
-ListLabel.BackgroundTransparency = 1
-ListLabel.Text = "MATCHING WORDS"
-ListLabel.TextColor3 = C.SUBTEXT
-ListLabel.TextSize = 10
-ListLabel.Font = Enum.Font.GothamBold
-ListLabel.TextXAlignment = Enum.TextXAlignment.Left
-ListLabel.LetterSpacing = 3
-ListLabel.Parent = ContentHolder
-
-local ScrollBg = Instance.new("Frame")
-ScrollBg.Size = UDim2.new(1, 0, 0, 190)
-ScrollBg.Position = UDim2.new(0, 0, 0, 92)
-ScrollBg.BackgroundColor3 = C.SURFACE
-ScrollBg.BorderSizePixel = 0
-ScrollBg.Parent = ContentHolder
-Instance.new("UICorner", ScrollBg).CornerRadius = UDim.new(0, 8)
-
-local Scroll = Instance.new("ScrollingFrame")
-Scroll.Size = UDim2.new(1, -8, 1, -8)
-Scroll.Position = UDim2.new(0, 4, 0, 4)
-Scroll.BackgroundTransparency = 1
-Scroll.BorderSizePixel = 0
-Scroll.ScrollBarThickness = 3
-Scroll.ScrollBarImageColor3 = C.ACCENT
-Scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-Scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-Scroll.Parent = ScrollBg
-
-local WordGrid = Instance.new("Frame")
-WordGrid.Size = UDim2.new(1, 0, 1, 0)
-WordGrid.AutomaticSize = Enum.AutomaticSize.Y
-WordGrid.BackgroundTransparency = 1
-WordGrid.Parent = Scroll
-
-local GridLayout = Instance.new("UIGridLayout", WordGrid)
-GridLayout.CellSize = UDim2.new(0.25, -4, 0, 28)
-GridLayout.CellPadding = UDim2.new(0, 4, 0, 4)
-
-local GridPad = Instance.new("UIPadding", WordGrid)
-GridPad.PaddingLeft = UDim.new(0, 4)
-GridPad.PaddingTop = UDim.new(0, 4)
-GridPad.PaddingRight = UDim.new(0, 4)
-GridPad.PaddingBottom = UDim.new(0, 4)
-
--- ============================================================
--- KEYBOARD SECTION LABEL
--- ============================================================
-local KbLabel = Instance.new("TextLabel")
-KbLabel.Size = UDim2.new(1, 0, 0, 20)
-KbLabel.Position = UDim2.new(0, 0, 0, 292)
-KbLabel.BackgroundTransparency = 1
-KbLabel.Text = "KEYBOARD"
-KbLabel.TextColor3 = C.SUBTEXT
-KbLabel.TextSize = 10
-KbLabel.Font = Enum.Font.GothamBold
-KbLabel.TextXAlignment = Enum.TextXAlignment.Left
-KbLabel.LetterSpacing = 3
-KbLabel.Parent = ContentHolder
-
--- ============================================================
--- KEYBOARD ROWS
--- ============================================================
-local KbFrame = Instance.new("Frame")
-KbFrame.Size = UDim2.new(1, 0, 0, 218)
-KbFrame.Position = UDim2.new(0, 0, 0, 316)
-KbFrame.BackgroundTransparency = 1
-KbFrame.Parent = ContentHolder
-
-local rows = {
-    {"Q","W","E","R","T","Y","U","I","O","P"},
-    {"A","S","D","F","G","H","J","K","L"},
-    {"Z","X","C","V","B","N","M"}
-}
-
-local KEY_H = 42
-local KEY_GAP = 5
-local keyButtons = {}
-local chain = ""
-
-local function getWordCount(prefix)
-    return #searchPrefix(prefix)
-end
-
-local function updateWordList(prefix)
-    -- Clear
-    for _, child in ipairs(WordGrid:GetChildren()) do
-        if child:IsA("TextButton") or child:IsA("TextLabel") then
-            child:Destroy()
-        end
+    -- Dragging
+    if dragging then
+        if m1now then WX=mx-dragX; WY=my-dragY else dragging=false end
+        clicked=false
     end
 
-    if prefix == "" then
-        ChainLabel.Text = "—"
-        ChainCount.Text = "type a letter"
-        return
-    end
-
-    ChainLabel.Text = prefix
-    local matches = searchPrefix(prefix)
-    ChainCount.Text = #matches .. " words"
-
-    for _, word in ipairs(matches) do
-        local btn = Instance.new("TextButton")
-        btn.BackgroundColor3 = C.SURFACE2
-        btn.Text = string.upper(word)
-        btn.TextColor3 = C.TEXT
-        btn.TextSize = 11
-        btn.Font = Enum.Font.GothamBold
-        btn.BorderSizePixel = 0
-        btn.AutoButtonColor = false
-        btn.Parent = WordGrid
-        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
-
-        -- Copy to clipboard on click
-        btn.MouseButton1Click:Connect(function()
-            setclipboard(word)
-            btn.BackgroundColor3 = C.GREEN
-            btn.TextColor3 = Color3.fromRGB(10,11,16)
-            task.delay(0.6, function()
-                btn.BackgroundColor3 = C.SURFACE2
-                btn.TextColor3 = C.TEXT
-            end)
-        end)
-
-        btn.MouseEnter:Connect(function()
-            btn.BackgroundColor3 = C.KEY_HOVER
-        end)
-        btn.MouseLeave:Connect(function()
-            btn.BackgroundColor3 = C.SURFACE2
-        end)
-    end
-end
-
-local function highlightKeys()
-    for letter, btn in pairs(keyButtons) do
-        if string.find(chain, letter, 1, true) == 1 or
-           (#chain > 0 and string.sub(chain, #chain, #chain) == letter) then
-            -- part of chain
-        end
-        -- Reset all
-        local inChain = false
-        for i = 1, #chain do
-            if string.sub(chain, i, i) == letter then
-                inChain = true
-                break
-            end
-        end
-        if inChain then
-            btn.BackgroundColor3 = C.ACCENT
-            btn.TextColor3 = Color3.fromRGB(10, 11, 16)
+    -- Title bar: close or start drag
+    if clicked and hov(mx,my,WX,WY,WW,TH) then
+        if hov(mx,my,WX+WW-30,WY+5,22,18) then
+            running=false; return
         else
-            btn.BackgroundColor3 = C.KEY_DEFAULT
-            btn.TextColor3 = C.TEXT
+            dragging=true; dragX=mx-WX; dragY=my-WY; clicked=false
+        end
+    end
+
+    -- DEL button
+    if clicked and hov(mx,my,WX+WW-PAD-104,WY+CHAIN_Y+13,46,20) then
+        if #chain>0 then chain=chain:sub(1,#chain-1); updateMatches() end; clicked=false
+    end
+
+    -- RESET button
+    if clicked and hov(mx,my,WX+WW-PAD-54,WY+CHAIN_Y+13,46,20) then
+        chain=""; updateMatches(); clicked=false
+    end
+
+    -- Keyboard
+    if clicked then
+        for ri,row in ipairs(ROWS) do
+            local nk=#row; local kW=math.floor((WW-PAD*2-(nk-1)*4)/nk)
+            local tW=nk*kW+(nk-1)*4; local sx=WX+PAD+math.floor((WW-PAD*2-tW)/2)
+            local ry=WY+KB_Y+KROW[ri]
+            for ci,L in ipairs(row) do
+                local kx=sx+(ci-1)*(kW+4)
+                if hov(mx,my,kx,ry,kW,KH) then
+                    if #chain<3 then chain=chain..L; updateMatches() end
+                    clicked=false; break
+                end
+            end
+            if not clicked then break end
+        end
+    end
+
+    -- Word cells
+    if clicked then
+        local cW=math.floor((WW-PAD*2-22-8)/4)
+        for i=1,MAX_CELLS do
+            local word=matches[scrollOff+i]; if not word then break end
+            local col=(i-1)%4; local row=math.floor((i-1)/4)
+            local px=WX+PAD+4+col*(cW+4); local py=WY+WORDS_Y+4+row*30
+            if py+24<=WY+WORDS_Y+WORDS_H-4 and hov(mx,my,px,py,cW,24) then
+                setclipboard(word); flashWord=word; flashTime=now; clicked=false; break
+            end
+        end
+    end
+
+    -- Scroll
+    if clicked then
+        local sx=WX+WW-PAD-18
+        if hov(mx,my,sx,WY+WORDS_Y+4,18,18) then scrollOff=math.max(0,scrollOff-4); clicked=false
+        elseif hov(mx,my,sx,WY+WORDS_Y+WORDS_H-22,18,18) then
+            scrollOff=math.min(math.max(0,#matches-MAX_CELLS),scrollOff+4); clicked=false
+        end
+    end
+
+    -- ===== DRAW =====
+
+    -- Window chrome
+    dCrust.Position=Vector2.new(WX,WY); dCrust.Size=Vector2.new(WW,WH); dCrust.Visible=true
+    dBrd.Position=Vector2.new(WX+1,WY+1); dBrd.Size=Vector2.new(WW-2,WH-2); dBrd.Visible=true
+    dBG.Position=Vector2.new(WX+2,WY+2); dBG.Size=Vector2.new(WW-4,WH-4); dBG.Visible=true
+    dTBG.Position=Vector2.new(WX+2,WY+2); dTBG.Size=Vector2.new(WW-4,TH-2); dTBG.Visible=true
+    dAcc.Position=Vector2.new(WX+2,WY+TH-2); dAcc.Size=Vector2.new(WW-4,2); dAcc.Visible=true
+    dTtl.Position=Vector2.new(WX+10,WY+8); dTtl.Visible=true
+    dCBG.Position=Vector2.new(WX+WW-30,WY+5); dCBG.Size=Vector2.new(22,18); dCBG.Visible=true
+    dCTx.Position=Vector2.new(WX+WW-25,WY+8); dCTx.Visible=true
+
+    -- Chain area
+    local cy=WY+CHAIN_Y
+    dChBG.Position=Vector2.new(WX+PAD,cy); dChBG.Size=Vector2.new(WW-PAD*2,CHAIN_H); dChBG.Visible=true
+    dChL.Position=Vector2.new(WX+PAD+10,cy+6); dChL.Visible=true
+    dChC.Position=Vector2.new(WX+PAD+10,cy+CHAIN_H-14); dChC.Visible=true
+    local by2=cy+13
+    dDelBG.Position=Vector2.new(WX+WW-PAD-104,by2); dDelBG.Size=Vector2.new(46,20); dDelBG.Visible=true
+    dDelT.Position=Vector2.new(WX+WW-PAD-98,by2+5); dDelT.Visible=true
+    dRstBG.Position=Vector2.new(WX+WW-PAD-54,by2); dRstBG.Size=Vector2.new(46,20); dRstBG.Visible=true
+    dRstT.Position=Vector2.new(WX+WW-PAD-49,by2+5); dRstT.Visible=true
+
+    -- Section labels
+    dWL.Position=Vector2.new(WX+PAD,WY+WLBL_Y); dWL.Visible=true
+    dKL.Position=Vector2.new(WX+PAD,WY+KLBL_Y); dKL.Visible=true
+
+    -- Word list background
+    dWBG.Position=Vector2.new(WX+PAD,WY+WORDS_Y); dWBG.Size=Vector2.new(WW-PAD*2,WORDS_H); dWBG.Visible=true
+    dWBrd.Position=Vector2.new(WX+PAD,WY+WORDS_Y); dWBrd.Size=Vector2.new(WW-PAD*2,WORDS_H); dWBrd.Visible=true
+
+    -- Scroll buttons
+    local scX=WX+WW-PAD-18
+    dUBG.Position=Vector2.new(scX,WY+WORDS_Y+4); dUBG.Size=Vector2.new(18,18); dUBG.Visible=true
+    dUT.Position=Vector2.new(scX+4,WY+WORDS_Y+6); dUT.Visible=true
+    dDBG.Position=Vector2.new(scX,WY+WORDS_Y+WORDS_H-22); dDBG.Size=Vector2.new(18,18); dDBG.Visible=true
+    dDT.Position=Vector2.new(scX+4,WY+WORDS_Y+WORDS_H-20); dDT.Visible=true
+
+    -- Word cells
+    local cW=math.floor((WW-PAD*2-22-8)/4)
+    for i=1,MAX_CELLS do
+        local cell=cells[i]; local word=matches[scrollOff+i]
+        if word then
+            local col=(i-1)%4; local row=math.floor((i-1)/4)
+            local px=WX+PAD+4+col*(cW+4); local py=WY+WORDS_Y+4+row*30
+            if py+24>WY+WORDS_Y+WORDS_H-4 then
+                cell.bg.Visible=false; cell.txt.Visible=false
+            else
+                local flash=word==flashWord and (now-flashTime)<0.6
+                local hover=hov(mx,my,px,py,cW,24)
+                cell.bg.Position=Vector2.new(px,py); cell.bg.Size=Vector2.new(cW,24)
+                cell.bg.Color=flash and GREEN or (hover and ACCD or SURF2); cell.bg.Visible=true
+                cell.txt.Text=word:upper(); cell.txt.Color=flash and BLACK or TXT
+                cell.txt.Position=Vector2.new(px+4,py+7); cell.txt.Visible=true
+            end
+        else
+            cell.bg.Visible=false; cell.txt.Visible=false
+        end
+    end
+
+    -- Keyboard
+    for ri,row in ipairs(ROWS) do
+        local nk=#row; local kW=math.floor((WW-PAD*2-(nk-1)*4)/nk)
+        local tW=nk*kW+(nk-1)*4; local startX=WX+PAD+math.floor((WW-PAD*2-tW)/2)
+        local ry=WY+KB_Y+KROW[ri]
+        for ci,L in ipairs(row) do
+            local kx=startX+(ci-1)*(kW+4); local kd=keys[L]
+            local active=chain:find(L,1,true)~=nil
+            local hover=hov(mx,my,kx,ry,kW,KH)
+            kd.bg.Position=Vector2.new(kx,ry); kd.bg.Size=Vector2.new(kW,KH)
+            kd.bg.Color=active and ACC or (hover and SURF or SURF2); kd.bg.Visible=true
+            kd.txt.Text=L; kd.txt.Color=active and BLACK or TXT
+            kd.txt.Position=Vector2.new(kx+math.floor(kW/2)-4,ry+11); kd.txt.Visible=true
         end
     end
 end
 
-local function addToChain(letter)
-    if #chain >= 3 then return end
-    chain = chain .. letter
-    highlightKeys()
-    updateWordList(chain)
+local function destroy()
+    local all={dCrust,dBrd,dBG,dTBG,dAcc,dTtl,dCBG,dCTx,dChBG,dChL,dChC,dDelBG,dDelT,dRstBG,dRstT,dWL,dKL,dWBG,dWBrd,dUBG,dDBG,dUT,dDT}
+    for _,d in ipairs(all) do pcall(function() d:Remove() end) end
+    for i=1,MAX_CELLS do pcall(function() cells[i].bg:Remove() end); pcall(function() cells[i].txt:Remove() end) end
+    for _,kd in pairs(keys) do pcall(function() kd.bg:Remove() end); pcall(function() kd.txt:Remove() end) end
 end
 
-local function resetChain()
-    chain = ""
-    highlightKeys()
-    updateWordList("")
-end
-
-ResetBtn.MouseButton1Click:Connect(resetChain)
-
--- Build keyboard rows
-for rowIdx, row in ipairs(rows) do
-    local totalKeys = #row
-    local keyW = math.floor((432 - (totalKeys - 1) * KEY_GAP) / totalKeys)
-    local totalWidth = totalKeys * keyW + (totalKeys - 1) * KEY_GAP
-    local startX = math.floor((432 - totalWidth) / 2)
-    local yPos = (rowIdx - 1) * (KEY_H + KEY_GAP)
-
-    for colIdx, letter in ipairs(row) do
-        local xPos = startX + (colIdx - 1) * (keyW + KEY_GAP)
-
-        local keyBtn = Instance.new("TextButton")
-        keyBtn.Size = UDim2.new(0, keyW, 0, KEY_H)
-        keyBtn.Position = UDim2.new(0, xPos, 0, yPos)
-        keyBtn.BackgroundColor3 = C.KEY_DEFAULT
-        keyBtn.Text = letter
-        keyBtn.TextColor3 = C.TEXT
-        keyBtn.TextSize = 14
-        keyBtn.Font = Enum.Font.GothamBold
-        keyBtn.BorderSizePixel = 0
-        keyBtn.AutoButtonColor = false
-        keyBtn.Parent = KbFrame
-        Instance.new("UICorner", keyBtn).CornerRadius = UDim.new(0, 6)
-
-        keyButtons[letter] = keyBtn
-
-        keyBtn.MouseEnter:Connect(function()
-            if keyBtn.BackgroundColor3 ~= C.ACCENT then
-                keyBtn.BackgroundColor3 = C.KEY_HOVER
-            end
-        end)
-        keyBtn.MouseLeave:Connect(function()
-            if keyBtn.BackgroundColor3 ~= C.ACCENT then
-                keyBtn.BackgroundColor3 = C.KEY_DEFAULT
-            end
-        end)
-        keyBtn.MouseButton1Click:Connect(function()
-            addToChain(letter)
-        end)
-    end
-end
-
--- Backspace key
-local BackKey = Instance.new("TextButton")
-BackKey.Size = UDim2.new(0, 80, 0, KEY_H)
-BackKey.Position = UDim2.new(0, 352, 0, 2 * (KEY_H + KEY_GAP))
-BackKey.BackgroundColor3 = C.RESET
-BackKey.Text = "⌫"
-BackKey.TextColor3 = Color3.fromRGB(255, 255, 255)
-BackKey.TextSize = 16
-BackKey.Font = Enum.Font.GothamBold
-BackKey.BorderSizePixel = 0
-BackKey.AutoButtonColor = false
-BackKey.Parent = KbFrame
-Instance.new("UICorner", BackKey).CornerRadius = UDim.new(0, 6)
-
-BackKey.MouseButton1Click:Connect(function()
-    if #chain > 0 then
-        chain = string.sub(chain, 1, #chain - 1)
-        highlightKeys()
-        updateWordList(chain == "" and "" or chain)
-    end
-end)
-
--- ============================================================
--- FOOTER
--- ============================================================
-local Footer = Instance.new("TextLabel")
-Footer.Size = UDim2.new(1, 0, 0, 16)
-Footer.Position = UDim2.new(0, 0, 0, 542)
-Footer.BackgroundTransparency = 1
-Footer.Text = "click a word to copy it  •  max 3 letters"
-Footer.TextColor3 = C.SUBTEXT
-Footer.TextSize = 10
-Footer.Font = Enum.Font.Gotham
-Footer.TextXAlignment = Enum.TextXAlignment.Center
-Footer.Parent = ContentHolder
-
-print("[LastLetterHub] Loaded!")
+print("[LastLetterHub] Loaded.")
+while running do pcall(step); task.wait() end
+destroy()
+print("[LastLetterHub] Closed.")
